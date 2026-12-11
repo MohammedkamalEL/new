@@ -1,12 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { formatRef } from "@/lib/format";
 
 /** البت في اعتراض: يتغير وضع المخالفة فقط، ولا يُحذف أي سجل */
 export async function resolveObjection(formData: FormData) {
+  const user = await requireRole("ADMIN");
   const id = Number(formData.get("id"));
   const decision = String(formData.get("decision"));
   const reply = String(formData.get("reply") ?? "").trim();
@@ -31,7 +33,7 @@ export async function resolveObjection(formData: FormData) {
     await logAudit(tx, {
       action: decision === "ACCEPTED" ? "OBJECTION_ACCEPTED" : "OBJECTION_REJECTED",
       refId: formatRef(o.violationId),
-      actor: "admin",
+      actor: `${user.name} [${user.verifiedMethod}]`,
       details: { objectionId: id, reply },
     });
   });

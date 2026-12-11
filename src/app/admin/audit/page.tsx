@@ -4,6 +4,7 @@ import { Icon } from "@/components/icons";
 import { StaggerGrid } from "@/components/motion/StaggerGrid";
 import { Alert, Loading, PageHeader } from "@/components/ui";
 import { actionLabels, verifyChain } from "@/lib/audit";
+import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 
@@ -30,6 +31,7 @@ function prettyJson(raw: string) {
 const short = (h: string) => (h.length > 12 ? `${h.slice(0, 8)}…${h.slice(-4)}` : h);
 
 async function Log() {
+  await requireRole("ADMIN");
   const [logs, chain] = await Promise.all([
     db.auditLog.findMany({ orderBy: { id: "desc" }, take: 200 }),
     verifyChain(),

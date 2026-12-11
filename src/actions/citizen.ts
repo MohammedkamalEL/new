@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
+import { requireRole } from "@/lib/auth";
+import type { SessionUser } from "@/lib/auth-personas";
 import { db } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { formatRef, parseRef } from "@/lib/format";
@@ -15,17 +17,19 @@ type PayResult =
  * السداد (Idempotent): لكل مخالفة دفعة واحدة فقط.
  * إعادة الطلب تُرجع نفس الإيصال دون أي خصم جديد.
  */
-async function pay(id: number): Promise<PayResult> {
+async function pay(id: number, user: SessionUser): Promise<PayResult> {
+  const actor = `${user.name} (${user.badgeOrPlate})`;
   return db.$transaction(async (tx): Promise<PayResult> => {
     const v = await tx.violation.findUnique({ where: { id }, include: { payment: true } });
-    if (!v) return { error: "notfound" };
+    // المخالفة يجب أن تخص مركبة المواطن الموثّق
+    if (!v || v.plate !== user.badgeOrPlate) return { error: "notfound" };
     const ref = formatRef(id);
 
     if (v.payment) {
       await logAudit(tx, {
         action: "DUPLICATE_PAYMENT_ATTEMPT",
         refId: ref,
-        actor: "citizen",
+        actor,
         details: { receiptNo: v.payment.receiptNo },
       });
       return { receiptNo: v.payment.receiptNo, duplicate: true };
@@ -47,7 +51,7 @@ async function pay(id: number): Promise<PayResult> {
     await logAudit(tx, {
       action: "PAYMENT_SUCCEEDED",
       refId: ref,
-      actor: "citizen",
+      actor,
       details: { receiptNo, amount: v.amount },
     });
     return { receiptNo, duplicate: false };
@@ -55,22 +59,23 @@ async function pay(id: number): Promise<PayResult> {
 }
 
 /** طلبان متزامنان: الثاني يفشل بقيد الفريد (P2002) فنعيد المحاولة ليرى الدفعة الأولى */
-async function payOnce(id: number): Promise<PayResult> {
+async function payOnce(id: number, user: SessionUser): Promise<PayResult> {
   try {
-    return await pay(id);
+    return await pay(id, user);
   } catch (e) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return pay(id);
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return pay(id, user);
     throw e;
   }
 }
 
 export async function payViolation(formData: FormData) {
+  const user = await requireRole("CITIZEN");
   const id = parseRef(String(formData.get("ref") ?? ""));
   if (!id) redirect("/citizen");
 
   const simulateDrop = formData.get("simulateDrop") === "on";
   const back = `/citizen/${formatRef(id)}`;
-  const result = await payOnce(id);
+  const result = await payOnce(id, user);
 
   if ("error" in result) redirect(`${back}?error=${result.error}`);
 
@@ -81,6 +86,7 @@ export async function payViolation(formData: FormData) {
 }
 
 export async function submitObjection(formData: FormData) {
+  const user = await requireRole("CITIZEN");
   const id = parseRef(String(formData.get("ref") ?? ""));
   if (!id) redirect("/citizen");
 
@@ -90,13 +96,13 @@ export async function submitObjection(formData: FormData) {
 
   const ok = await db.$transaction(async (tx) => {
     const v = await tx.violation.findUnique({ where: { id } });
-    if (!v || v.status !== "UNPAID") return false;
+    if (!v || v.plate !== user.badgeOrPlate || v.status !== "UNPAID") return false;
     await tx.objection.create({ data: { violationId: id, reason } });
     await tx.violation.update({ where: { id }, data: { status: "DISPUTED" } });
     await logAudit(tx, {
       action: "OBJECTION_SUBMITTED",
       refId: formatRef(id),
-      actor: "citizen",
+      actor: `${user.name} (${user.badgeOrPlate})`,
       details: { reason },
     });
     return true;

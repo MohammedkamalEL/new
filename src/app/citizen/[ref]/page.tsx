@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { StatusBadge } from "@/components/StatusBadge";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Alert, Card, DetailItem, Loading, inputClass } from "@/components/ui";
+import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { first, formatDate, formatMoney, formatRef, parseRef, type SearchParams } from "@/lib/format";
 
@@ -38,6 +39,7 @@ async function Details({
   params: Promise<{ ref: string }>;
   searchParams: SearchParams;
 }) {
+  const user = await requireRole("CITIZEN");
   const [{ ref }, sp] = await Promise.all([params, searchParams]);
   const id = parseRef(decodeURIComponent(ref));
   if (!id) notFound();
@@ -46,7 +48,8 @@ async function Details({
     where: { id },
     include: { fineType: true, payment: true, objections: { orderBy: { id: "desc" } } },
   });
-  if (!v) notFound();
+  // لا يرى المواطن إلا مخالفات مركبته
+  if (!v || v.plate !== user.badgeOrPlate) notFound();
 
   const code = formatRef(v.id);
   const error = first(sp.error);

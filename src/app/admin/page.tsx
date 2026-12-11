@@ -5,6 +5,7 @@ import { KpiTile } from "@/components/KpiTile";
 import { StaggerGrid } from "@/components/motion/StaggerGrid";
 import { Alert, Card, Loading, PageHeader } from "@/components/ui";
 import { verifyChain } from "@/lib/audit";
+import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { checkIntegrity, detectAnomalies } from "@/lib/monitoring";
 
@@ -21,6 +22,7 @@ export default function AdminPage() {
 }
 
 async function Dashboard() {
+  await requireRole("ADMIN");
   const [byStatus, collected, anomalies, issues, chain] = await Promise.all([
     db.violation.groupBy({ by: ["status"], _count: { _all: true } }),
     db.payment.aggregate({ _sum: { amount: true } }),

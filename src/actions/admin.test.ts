@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
     },
   },
   logAudit: vi.fn(),
+  requireRole: vi.fn(),
   redirect: vi.fn((path: string): never => {
     throw new Error(`redirect:${path}`);
   }),
@@ -21,6 +22,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 vi.mock("@/lib/db", () => ({ db: mocks.db }));
+vi.mock("@/lib/auth", () => ({ requireRole: mocks.requireRole }));
 vi.mock("@/lib/audit", () => ({ logAudit: mocks.logAudit }));
 
 import { resolveObjection } from "./admin";
@@ -55,6 +57,13 @@ describe("resolveObjection", () => {
     mocks.tx.objection.update.mockResolvedValue({});
     mocks.tx.violation.update.mockResolvedValue({});
     mocks.logAudit.mockResolvedValue(undefined);
+    mocks.requireRole.mockResolvedValue({
+      id: "ADM-01",
+      role: "ADMIN",
+      name: "Admin",
+      badgeOrPlate: "ADMIN-99",
+      verifiedMethod: "FACE_ID",
+    });
   });
 
   it.each([
@@ -82,7 +91,7 @@ describe("resolveObjection", () => {
       expect(mocks.logAudit).toHaveBeenCalledWith(mocks.tx, {
         action: auditAction,
         refId: "TRF-1002",
-        actor: "admin",
+        actor: "Admin [FACE_ID]",
         details: { objectionId: 8, reply: "Reviewed by admin" },
       });
     },

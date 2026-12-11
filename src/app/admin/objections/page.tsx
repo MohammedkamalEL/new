@@ -5,6 +5,7 @@ import { StaggerGrid } from "@/components/motion/StaggerGrid";
 import { StatusBadge } from "@/components/StatusBadge";
 import { SubmitButton } from "@/components/SubmitButton";
 import { EmptyState, Loading, PageHeader, inputClass } from "@/components/ui";
+import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate, formatMoney, formatRef } from "@/lib/format";
 
@@ -21,6 +22,7 @@ export default function ObjectionsPage() {
 }
 
 async function List() {
+  await requireRole("ADMIN");
   const items = await db.objection.findMany({
     orderBy: { id: "desc" },
     include: { violation: { include: { fineType: true } } },

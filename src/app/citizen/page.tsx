@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { methodLabels } from "@/lib/auth-personas";
 import { Icon } from "@/components/icons";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ViolationTable } from "@/components/ViolationTable";
 import { Alert, Loading, inputClass } from "@/components/ui";
+import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { first, normalizePlate, parseRef, type SearchParams } from "@/lib/format";
 
-const examples = ["TRF-1001", "خ 1234"];
+const examples = ["TRF-1001", "TRF-1002"];
 
 export default function CitizenPage({ searchParams }: { searchParams: SearchParams }) {
   return (
@@ -19,13 +21,12 @@ export default function CitizenPage({ searchParams }: { searchParams: SearchPara
             <Icon name="search" className="size-6" />
           </span>
           <h1 className="mt-4 text-2xl font-extrabold text-emerald-950 sm:text-4xl">المواطن — الاستعلام عن مخالفة</h1>
-          <p className="mt-2 text-zinc-600">ابحث برقم المرجع (TRF-1001) أو برقم المركبة.</p>
+          <p className="mt-2 text-zinc-600">مخالفات مركبتك تظهر تلقائياً، ويمكنك البحث برقم المرجع.</p>
 
           <form action="/citizen" className="mt-6 flex flex-col gap-2 sm:flex-row">
             <input
               name="q"
-              required
-              placeholder="TRF-1001 أو خ 1234"
+              placeholder="TRF-1001"
               className={`${inputClass} py-3 text-base sm:flex-1`}
             />
             <SubmitButton className="sm:px-8">بحث</SubmitButton>
@@ -54,16 +55,30 @@ export default function CitizenPage({ searchParams }: { searchParams: SearchPara
 }
 
 async function Results({ searchParams }: { searchParams: SearchParams }) {
+  const user = await requireRole("CITIZEN");
   const q = first((await searchParams).q)?.trim();
-  if (!q) return null;
 
-  const id = parseRef(q);
+  // المواطن يرى مخالفات مركبته فقط؛ البحث يقتصر عليها
+  const id = q ? parseRef(q) : null;
+  const ownPlate = user.badgeOrPlate;
+  if (q && !id && normalizePlate(q) !== ownPlate) {
+    return <Alert tone="warn">لا يمكنك الاستعلام إلا عن مخالفات مركبتك ({ownPlate}).</Alert>;
+  }
   const rows = await db.violation.findMany({
-    where: id ? { id } : { plate: normalizePlate(q) },
+    where: id ? { id, plate: ownPlate } : { plate: ownPlate },
     orderBy: { id: "desc" },
     include: { fineType: true },
   });
 
-  if (!rows.length) return <Alert tone="warn">لا توجد مخالفات مطابقة للبحث.</Alert>;
-  return <ViolationTable rows={rows} />;
+  if (!rows.length) return <Alert tone="warn">{q ? "لا توجد مخالفات مطابقة للبحث." : `لا توجد مخالفات مسجلة على المركبة ${ownPlate}.`}</Alert>;
+  return (
+    <section className="space-y-3">
+      <h2 className="flex items-center gap-2 text-lg font-bold">
+        <span className="h-5 w-1 rounded-full bg-emerald-600" />
+        {q ? "نتائج البحث" : `مخالفات مركبتك ${ownPlate}`}
+        <span className="text-xs font-normal text-zinc-500">· موثّق بـ {methodLabels[user.verifiedMethod]}</span>
+      </h2>
+      <ViolationTable rows={rows} />
+    </section>
+  );
 }

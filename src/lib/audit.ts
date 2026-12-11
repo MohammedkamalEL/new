@@ -10,7 +10,8 @@ export type AuditAction =
   | "DUPLICATE_PAYMENT_ATTEMPT"
   | "OBJECTION_SUBMITTED"
   | "OBJECTION_ACCEPTED"
-  | "OBJECTION_REJECTED";
+  | "OBJECTION_REJECTED"
+  | "AUTH_LOGIN";
 
 export const actionLabels: Record<string, string> = {
   VIOLATION_CREATED: "تسجيل مخالفة",
@@ -19,6 +20,7 @@ export const actionLabels: Record<string, string> = {
   OBJECTION_SUBMITTED: "تقديم اعتراض",
   OBJECTION_ACCEPTED: "قبول اعتراض",
   OBJECTION_REJECTED: "رفض اعتراض",
+  AUTH_LOGIN: "تسجيل دخول موثّق",
 };
 
 const GENESIS = "GENESIS";

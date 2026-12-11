@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { formatRef, normalizePlate } from "@/lib/format";
@@ -11,10 +12,12 @@ import { formatRef, normalizePlate } from "@/lib/format";
  */
 export async function createViolation(formData: FormData) {
   const plate = normalizePlate(String(formData.get("plate") ?? ""));
-  const officer = String(formData.get("officer") ?? "").trim();
+  // هوية الضابط تأتي من الجلسة الموثّقة وليس من الفورم
+  const user = await requireRole("OFFICER");
+  const officer = `${user.name} (${user.badgeOrPlate})`;
   const fineTypeId = Number(formData.get("fineTypeId"));
 
-  if (!plate || !officer || !Number.isInteger(fineTypeId)) {
+  if (!plate || !Number.isInteger(fineTypeId)) {
     redirect("/officer?error=missing");
   }
 

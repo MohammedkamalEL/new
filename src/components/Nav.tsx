@@ -1,34 +1,75 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { getSession } from "@/lib/auth";
+import type { SessionUser, UserRole } from "@/lib/auth-personas";
+import { ActiveIdentityBar } from "./ActiveIdentityBar";
+import { Icon } from "./icons";
 import { NavLinks, type NavItem } from "./NavLinks";
 
-const links: NavItem[] = [
-  { href: "/", label: "الرئيسية", icon: "home" },
-  { href: "/officer", label: "رجل المرور", icon: "badge" },
-  { href: "/citizen", label: "المواطن", icon: "user" },
-  { href: "/verify", label: "التحقق من إيصال", icon: "fileCheck" },
-  { href: "/admin", label: "الإدارة", icon: "chart" },
-];
+const roleLink: Record<UserRole, NavItem> = {
+  OFFICER: { href: "/officer", label: "رجل المرور", icon: "badge" },
+  CITIZEN: { href: "/citizen", label: "المواطن", icon: "user" },
+  ADMIN: { href: "/admin", label: "الإدارة", icon: "chart" },
+};
+const verifyLink: NavItem = {
+  href: "/verify",
+  label: "التحقق من إيصال",
+  icon: "fileCheck",
+};
 
-export default function Nav() {
+function Shell({
+  user,
+  pending = false,
+}: {
+  user: SessionUser | null;
+  pending?: boolean;
+}) {
+  // «التحقق من إيصال» يظهر دائماً؛ رابط الدور يظهر فقط بعد الدخول
+  const items: NavItem[] = user
+    ? [roleLink[user.role], verifyLink]
+    : [verifyLink];
   return (
     <nav className="no-print sticky top-0 z-50 border-b border-zinc-200/70 bg-white/85 backdrop-blur-lg">
-      <div className="mx-auto flex max-w-6xl flex-col gap-x-8 px-4 pt-3 sm:flex-row sm:items-center sm:pt-0">
+      <div className="mx-auto flex max-w-6xl flex-col gap-x-6 px-4 pt-3 sm:flex-row sm:items-center sm:pt-0">
         <Link href="/" className="flex items-center gap-2.5 py-1 sm:py-3">
           <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-900 text-emerald-50 shadow-sm">
-            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
+            <Icon name="shieldCheck" className="size-5" />
           </span>
-          <span className="text-lg font-extrabold text-emerald-900">حقك تعرف</span>
+          <span className="text-lg font-extrabold text-emerald-900">
+            حقك تعرف
+          </span>
         </Link>
         <div className="min-w-0 flex-1 sm:pt-2">
           <Suspense fallback={<div className="h-11" />}>
-            <NavLinks items={links.slice(1)} />
+            <NavLinks items={items} />
           </Suspense>
         </div>
+        {user ? (
+          <ActiveIdentityBar user={user} />
+        ) : (
+          !pending && (
+            <Link
+              href="/login"
+              className="mb-2 inline-flex items-center justify-center gap-2 self-start rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 sm:mb-0"
+            >
+              <Icon name="idCard" className="size-4" />
+              تسجيل الدخول
+            </Link>
+          )
+        )}
       </div>
     </nav>
+  );
+}
+
+async function SessionNav() {
+  return <Shell user={await getSession()} />;
+}
+
+export default function Nav() {
+  return (
+    <Suspense fallback={<Shell user={null} pending />}>
+      <SessionNav />
+    </Suspense>
   );
 }
