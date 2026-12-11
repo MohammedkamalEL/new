@@ -2,8 +2,10 @@ export type SearchParams = Promise<Record<string, string | string[] | undefined>
 
 const REF_BASE = 1000;
 
+/** id داخلي -> المرجع الظاهر (TRF-1001) */
 export const formatRef = (id: number) => `TRF-${REF_BASE + id}`;
 
+/** المرجع الظاهر -> id داخلي (أو null إن كان الشكل غير صحيح) */
 export function parseRef(input: string): number | null {
   const m = /^TRF-(\d+)$/i.exec(input.trim());
   if (!m) return null;
@@ -11,6 +13,7 @@ export function parseRef(input: string): number | null {
   return Number.isSafeInteger(id) && id > 0 && id < 2_147_483_647 ? id : null;
 }
 
+/** توحيد رقم المركبة: إزالة المسافات والشرطات وتحويل الأرقام العربية */
 export function normalizePlate(input: string) {
   return input
     .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))

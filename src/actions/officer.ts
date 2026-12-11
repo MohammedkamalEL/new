@@ -5,7 +5,10 @@ import { db } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { formatRef, normalizePlate } from "@/lib/format";
 
-
+/**
+ * تسجيل مخالفة. المبلغ لا يُقرأ من الفورم أبداً:
+ * يُجلب من جدول الرسوم ويُقفل داخل المخالفة.
+ */
 export async function createViolation(formData: FormData) {
   const plate = normalizePlate(String(formData.get("plate") ?? ""));
   const officer = String(formData.get("officer") ?? "").trim();

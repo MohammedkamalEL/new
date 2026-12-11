@@ -6,6 +6,7 @@ export const APP_URL = process.env.APP_URL ?? "http://localhost:3000";
 
 export const newReceiptNo = () => `RCP-${randomBytes(4).toString("hex").toUpperCase()}`;
 
+/** توقيع الإيصال: يربط رقمه بالمخالفة والمبلغ ووقت الدفع */
 export function signReceipt(p: { receiptNo: string; ref: string; amount: number; paidAt: Date }) {
   return createHmac("sha256", SECRET)
     .update(`${p.receiptNo}|${p.ref}|${p.amount}|${p.paidAt.toISOString()}`)

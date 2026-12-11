@@ -5,10 +5,7 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 function createClient() {
   const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
-  return new PrismaClient({
-    adapter,
-    transactionOptions: { maxWait: 10_000 },
-  });
+  return new PrismaClient({ adapter });
 }
 
 export const db = globalForPrisma.prisma ?? createClient();

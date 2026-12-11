@@ -36,12 +36,16 @@ function hashEntry(e: {
     .digest("hex");
 }
 
-
+/**
+ * يضيف سجلاً جديداً فقط (لا يوجد تعديل أو حذف في أي مكان بالتطبيق).
+ * كل سجل يحمل تجزئة السجل الذي قبله، فأي تلاعب يكسر السلسلة.
+ * يجب استدعاؤها داخل db.$transaction.
+ */
 export async function logAudit(
   tx: Tx,
   input: { action: AuditAction; refId: string; actor: string; details?: Record<string, unknown> },
 ) {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(7001)`; 
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(7001)`; // ترتيب السلسلة عند التزامن
   const last = await tx.auditLog.findFirst({ orderBy: { id: "desc" }, select: { hash: true } });
   const prevHash = last?.hash ?? GENESIS;
   const createdAt = new Date();
@@ -52,6 +56,7 @@ export async function logAudit(
   });
 }
 
+/** يتحقق من سلامة سلسلة السجلات من البداية */
 export async function verifyChain(): Promise<{ ok: boolean; brokenAtId?: number }> {
   const logs = await db.auditLog.findMany({ orderBy: { id: "asc" } });
   let prev = GENESIS;

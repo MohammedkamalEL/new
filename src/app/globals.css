@@ -3,3 +3,99 @@
 @theme inline {
   --font-sans: var(--font-cairo);
 }
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: rgb(16 185 129 / 0.25);
+  }
+  :focus-visible {
+    outline: 2px solid rgb(16 185 129);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* نمط شبكي هندسي خفيف للهيدر */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(6 78 59 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(6 78 59 / 0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .bg-grid-fade {
+    mask-image: linear-gradient(to bottom, black 40%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent);
+  }
+
+  /* حدود زخرفية أمنية للإيصال */
+  .security-frame {
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgb(16 185 129 / 0.05) 0,
+      rgb(16 185 129 / 0.05) 6px,
+      transparent 6px,
+      transparent 12px
+    );
+  }
+
+  /* خط فاصل منقط (Perforated Divider) */
+  .perforated {
+    background-image: radial-gradient(circle, rgb(161 161 170) 1.5px, transparent 1.6px);
+    background-size: 12px 3px;
+    background-repeat: repeat-x;
+    background-position: center;
+    height: 3px;
+  }
+}
+
+/* شريط تمرير أنيق */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(161 161 170 / 0.6) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(161 161 170 / 0.55);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* الطباعة */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

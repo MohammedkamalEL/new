@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { formatRef } from "@/lib/format";
 
-
+/** البت في اعتراض: يتغير وضع المخالفة فقط، ولا يُحذف أي سجل */
 export async function resolveObjection(formData: FormData) {
   const id = Number(formData.get("id"));
   const decision = String(formData.get("decision"));
@@ -23,6 +23,7 @@ export async function resolveObjection(formData: FormData) {
       where: { id },
       data: { status: decision, adminReply: reply, resolvedAt: new Date() },
     });
+    // مقبول -> المخالفة ملغاة، مرفوض -> تعود غير مدفوعة
     await tx.violation.update({
       where: { id: o.violationId },
       data: { status: decision === "ACCEPTED" ? "CANCELLED" : "UNPAID" },

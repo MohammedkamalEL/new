@@ -6,6 +6,7 @@ export type Finding = { title: string; detail: string };
 
 const HOUR = 60 * 60 * 1000;
 
+/** كشف العمليات المشبوهة: مخالفات متقاربة لنفس المركبة + محاولات دفع مكررة */
 export async function detectAnomalies(): Promise<Finding[]> {
   const [violations, dupLogs] = await Promise.all([
     db.violation.findMany({

@@ -11,7 +11,10 @@ type PayResult =
   | { receiptNo: string; duplicate: boolean }
   | { error: "notfound" | "blocked" };
 
-
+/**
+ * السداد (Idempotent): لكل مخالفة دفعة واحدة فقط.
+ * إعادة الطلب تُرجع نفس الإيصال دون أي خصم جديد.
+ */
 async function pay(id: number): Promise<PayResult> {
   return db.$transaction(async (tx): Promise<PayResult> => {
     const v = await tx.violation.findUnique({ where: { id }, include: { payment: true } });
@@ -51,6 +54,7 @@ async function pay(id: number): Promise<PayResult> {
   });
 }
 
+/** طلبان متزامنان: الثاني يفشل بقيد الفريد (P2002) فنعيد المحاولة ليرى الدفعة الأولى */
 async function payOnce(id: number): Promise<PayResult> {
   try {
     return await pay(id);
@@ -70,6 +74,7 @@ export async function payViolation(formData: FormData) {
 
   if ("error" in result) redirect(`${back}?error=${result.error}`);
 
+  // محاكي انقطاع الاتصال: الدفع تم في الخادم لكن الرد لم يصل للمستخدم
   if (simulateDrop && !result.duplicate) redirect(`${back}?error=network`);
 
   redirect(`/receipt/${result.receiptNo}${result.duplicate ? "?dup=1" : ""}`);
