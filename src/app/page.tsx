@@ -32,7 +32,7 @@ export default function Home() {
         title="حقك تعرف"
         subtitle="دورة موحدة وشفافة: تسجيل ← سداد ← إيصال ← رقابة (بيانات تجريبية)"
       />
-        <Reveal className="grid gap-4 sm:grid-cols-2">
+        {/* <Reveal className="grid gap-4 sm:grid-cols-2"> */}
       <div className="grid gap-4 sm:grid-cols-2">
           {roles.map((r) => (
             <Link
@@ -47,7 +47,7 @@ export default function Home() {
             </Link>
           ))}
       </div>
-        </Reveal>
+        {/* </Reveal> */}
     </>
   );
 }
