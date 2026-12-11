@@ -1,0 +1,39 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { logAudit } from "@/lib/audit";
+import { formatRef } from "@/lib/format";
+
+
+export async function resolveObjection(formData: FormData) {
+  const id = Number(formData.get("id"));
+  const decision = String(formData.get("decision"));
+  const reply = String(formData.get("reply") ?? "").trim();
+
+  if (!Number.isInteger(id) || !reply || (decision !== "ACCEPTED" && decision !== "REJECTED")) {
+    redirect("/admin/objections");
+  }
+
+  await db.$transaction(async (tx) => {
+    const o = await tx.objection.findUnique({ where: { id } });
+    if (!o || o.status !== "PENDING") return;
+
+    await tx.objection.update({
+      where: { id },
+      data: { status: decision, adminReply: reply, resolvedAt: new Date() },
+    });
+    await tx.violation.update({
+      where: { id: o.violationId },
+      data: { status: decision === "ACCEPTED" ? "CANCELLED" : "UNPAID" },
+    });
+    await logAudit(tx, {
+      action: decision === "ACCEPTED" ? "OBJECTION_ACCEPTED" : "OBJECTION_REJECTED",
+      refId: formatRef(o.violationId),
+      actor: "admin",
+      details: { objectionId: id, reply },
+    });
+  });
+
+  redirect("/admin/objections");
+}

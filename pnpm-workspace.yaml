@@ -1,0 +1,18 @@
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
+  sharp: false
+  unrs-resolver: false
+minimumReleaseAgeExclude:
+  - '@clerk/*'
+  - exsolve
+  - '@babel/core'
+  - '@babel/generator'
+  - '@babel/helpers'
+  - '@babel/parser'
+  - acorn
+  - baseline-browser-mapping
+  - electron-to-chromium
+  - giget
+  - node-releases

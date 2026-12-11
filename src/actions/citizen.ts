@@ -1,0 +1,101 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { Prisma } from "@/generated/prisma/client";
+import { db } from "@/lib/db";
+import { logAudit } from "@/lib/audit";
+import { formatRef, parseRef } from "@/lib/format";
+import { newReceiptNo, signReceipt } from "@/lib/receipt";
+
+type PayResult =
+  | { receiptNo: string; duplicate: boolean }
+  | { error: "notfound" | "blocked" };
+
+
+async function pay(id: number): Promise<PayResult> {
+  return db.$transaction(async (tx): Promise<PayResult> => {
+    const v = await tx.violation.findUnique({ where: { id }, include: { payment: true } });
+    if (!v) return { error: "notfound" };
+    const ref = formatRef(id);
+
+    if (v.payment) {
+      await logAudit(tx, {
+        action: "DUPLICATE_PAYMENT_ATTEMPT",
+        refId: ref,
+        actor: "citizen",
+        details: { receiptNo: v.payment.receiptNo },
+      });
+      return { receiptNo: v.payment.receiptNo, duplicate: true };
+    }
+    if (v.status !== "UNPAID") return { error: "blocked" };
+
+    const receiptNo = newReceiptNo();
+    const paidAt = new Date();
+    await tx.payment.create({
+      data: {
+        violationId: id,
+        receiptNo,
+        amount: v.amount,
+        paidAt,
+        signature: signReceipt({ receiptNo, ref, amount: v.amount, paidAt }),
+      },
+    });
+    await tx.violation.update({ where: { id }, data: { status: "PAID" } });
+    await logAudit(tx, {
+      action: "PAYMENT_SUCCEEDED",
+      refId: ref,
+      actor: "citizen",
+      details: { receiptNo, amount: v.amount },
+    });
+    return { receiptNo, duplicate: false };
+  });
+}
+
+async function payOnce(id: number): Promise<PayResult> {
+  try {
+    return await pay(id);
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return pay(id);
+    throw e;
+  }
+}
+
+export async function payViolation(formData: FormData) {
+  const id = parseRef(String(formData.get("ref") ?? ""));
+  if (!id) redirect("/citizen");
+
+  const simulateDrop = formData.get("simulateDrop") === "on";
+  const back = `/citizen/${formatRef(id)}`;
+  const result = await payOnce(id);
+
+  if ("error" in result) redirect(`${back}?error=${result.error}`);
+
+  if (simulateDrop && !result.duplicate) redirect(`${back}?error=network`);
+
+  redirect(`/receipt/${result.receiptNo}${result.duplicate ? "?dup=1" : ""}`);
+}
+
+export async function submitObjection(formData: FormData) {
+  const id = parseRef(String(formData.get("ref") ?? ""));
+  if (!id) redirect("/citizen");
+
+  const reason = String(formData.get("reason") ?? "").trim();
+  const back = `/citizen/${formatRef(id)}`;
+  if (reason.length < 10) redirect(`${back}?error=short`);
+
+  const ok = await db.$transaction(async (tx) => {
+    const v = await tx.violation.findUnique({ where: { id } });
+    if (!v || v.status !== "UNPAID") return false;
+    await tx.objection.create({ data: { violationId: id, reason } });
+    await tx.violation.update({ where: { id }, data: { status: "DISPUTED" } });
+    await logAudit(tx, {
+      action: "OBJECTION_SUBMITTED",
+      refId: formatRef(id),
+      actor: "citizen",
+      details: { reason },
+    });
+    return true;
+  });
+
+  redirect(ok ? `${back}?objected=1` : `${back}?error=blocked`);
+}

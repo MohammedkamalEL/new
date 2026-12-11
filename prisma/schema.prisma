@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ViolationStatus {
+  UNPAID
+  PAID
+  DISPUTED
+  CANCELLED
+}
+
+enum ObjectionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+
+model FineType {
+  id         Int         @id @default(autoincrement())
+  code       String      @unique
+  nameAr     String
+  amount     Int
+  violations Violation[]
+}
+
+model Violation {
+  id         Int             @id @default(autoincrement())
+  plate      String
+  fineTypeId Int
+  fineType   FineType        @relation(fields: [fineTypeId], references: [id])
+  amount     Int // نسخة مقفلة من الرسم وقت التسجيل
+  officer    String
+  status     ViolationStatus @default(UNPAID)
+  occurredAt DateTime        @default(now())
+  payment    Payment?
+  objections Objection[]
+
+  @@index([plate])
+}
+
+
+model Payment {
+  id          Int       @id @default(autoincrement())
+  violationId Int       @unique
+  violation   Violation @relation(fields: [violationId], references: [id])
+  receiptNo   String    @unique
+  amount      Int
+  signature   String
+  paidAt      DateTime
+}
+
+model Objection {
+  id          Int             @id @default(autoincrement())
+  violationId Int
+  violation   Violation       @relation(fields: [violationId], references: [id])
+  reason      String
+  status      ObjectionStatus @default(PENDING)
+  adminReply  String?
+  createdAt   DateTime        @default(now())
+  resolvedAt  DateTime?
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  action    String
+  refId     String
+  actor     String
+  details   String
+  prevHash  String
+  hash      String
+  createdAt DateTime
+
+  @@index([refId])
+}
