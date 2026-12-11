@@ -4,7 +4,7 @@ import { gsap } from "gsap";
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { EASE, prefersReducedMotion } from "./utils";
 
-type Tag = "div" | "ul" | "tbody" | "section";
+type Tag = "div" | "ul" | "tbody" | "ol" | "section";
 
 /**
  * يعرض عناصره (التي تحمل data-stagger-item) بتتابع انسيابي.
