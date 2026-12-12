@@ -203,7 +203,7 @@ export function PaymentGateway({
       <div className="flex items-center justify-between border-b border-zinc-100 bg-zinc-50 px-5 py-3">
         <h2 className="flex items-center gap-2 font-bold text-zinc-900">
           <Icon name="card" className="size-5 text-emerald-700" />
-          السداد الإلكتروني (محاكاة)
+          السداد الإلكتروني 
         </h2>
         <span className="flex items-center gap-1 text-xs font-semibold text-emerald-800">
           <Icon name="lock" className="size-3.5" />

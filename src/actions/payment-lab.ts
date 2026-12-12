@@ -48,4 +48,3 @@ export async function runConcurrentPaymentTest(refInput: string): Promise<Concur
     receiptNo: ok[0]?.receiptNo ?? null,
   };
 }
-

@@ -135,6 +135,16 @@ async function Details({
           />
 
           <Card title="تقديم اعتراض" icon="message">
+            {user.verifiedMethod === "SUDAPASS" && user.sudapassId && (
+              <p className="mb-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-900 ring-1 ring-sky-200">
+                <Icon name="shieldCheck" className="size-4" />
+                جلسة موثّقة عبر SudaPass
+                <bdi dir="ltr" className="font-normal tabular-nums text-sky-800/70">
+                  {user.sudapassId}
+                </bdi>
+                <span className="font-normal text-amber-800">(محاكاة)</span>
+              </p>
+            )}
             <form action={submitObjection} className="space-y-4">
               <input type="hidden" name="ref" value={code} />
               <textarea

@@ -1,7 +1,7 @@
 import { normalizePlate } from "./format";
 
 export type UserRole = "OFFICER" | "ADMIN" | "CITIZEN";
-export type VerifiedMethod = "MILITARY_CARD" | "FACE_ID" | "OTP_PLATE";
+export type VerifiedMethod = "MILITARY_CARD" | "FACE_ID" | "OTP_PLATE" | "SUDAPASS";
 
 export type SessionUser = {
   id: string;
@@ -10,12 +10,15 @@ export type SessionUser = {
   /** رقم الشارة للضابط/المدير، ورقم المركبة للمواطن */
   badgeOrPlate: string;
   verifiedMethod: VerifiedMethod;
+  /** معرّف حساب SudaPass التجريبي — يوجد فقط عند الدخول عبر SudaPass (محاكاة) */
+  sudapassId?: string;
 };
 
 export const methodLabels: Record<VerifiedMethod, string> = {
   MILITARY_CARD: "البطاقة العسكرية",
   FACE_ID: "بصمة الوجه",
   OTP_PLATE: "رمز التحقق + رقم المركبة",
+  SUDAPASS: "SudaPass ",
 };
 
 export const roleLabels: Record<UserRole, string> = {
@@ -80,5 +83,31 @@ export function findCitizen(plateInput: string, otp: string): SessionUser | null
     name: p?.name ?? `مواطن — ${plate}`,
     badgeOrPlate: plate,
     verifiedMethod: "OTP_PLATE",
+  };
+}
+
+/** حساب SudaPass تجريبي مرتبط بلوحة موجودة في بيانات البذرة (prisma/seed.ts) */
+export type SudaPassAccount = { id: string; name: string; plate: string };
+
+/** محاكاة فقط: لا اتصال بأي منصة هوية حقيقية، والأسماء وهمية */
+export const SUDAPASS_ACCOUNTS: readonly SudaPassAccount[] = [
+  { id: "SP-DEMO-1234", name: "أحمد الطيب", plate: "خ1234" },
+  { id: "SP-DEMO-5678", name: "سلمى عبد الله", plate: "ب5678" },
+];
+
+/** المحتوى المشفّر في رمز QR التجريبي (لا يحمل أي بيانات حقيقية) */
+export const SUDAPASS_QR_PAYLOAD = "sudapass://demo-login?simulated=1";
+
+/** يبحث في الحسابات التجريبية الثابتة فقط — لا يثق بأي لوحة أو اسم يأتي من العميل */
+export function findSudaPassCitizen(accountId: string): SessionUser | null {
+  const a = SUDAPASS_ACCOUNTS.find((x) => x.id === accountId.trim());
+  if (!a) return null;
+  return {
+    id: a.id,
+    role: "CITIZEN",
+    name: a.name,
+    badgeOrPlate: normalizePlate(a.plate),
+    verifiedMethod: "SUDAPASS",
+    sudapassId: a.id,
   };
 }

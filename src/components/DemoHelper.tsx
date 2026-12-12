@@ -97,7 +97,7 @@ export function DemoHelper() {
         className="inline-flex items-center gap-2 rounded-full bg-emerald-900 px-4 py-2 text-sm font-semibold text-emerald-50 shadow-lg hover:bg-emerald-800"
       >
         <Icon name="wand" className="size-4" />
-        أدوات العرض (Demo)
+       السيناريو المتوقع
         <Icon name="chevronDown" className={`size-4 transition-transform ${open ? "" : "rotate-180"}`} />
       </button>
     </div>

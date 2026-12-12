@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { methodLabels } from "@/lib/auth-personas";
+import { SUDAPASS_QR_PAYLOAD, methodLabels } from "@/lib/auth-personas";
 import { Icon } from "@/components/icons";
 import { SubmitButton } from "@/components/SubmitButton";
+import { SudaPassIdentityCard } from "@/components/SudaPassIdentityCard";
+import { SudaPassPanel } from "@/components/SudaPassPanel";
 import { ViolationTable } from "@/components/ViolationTable";
 import { Alert, Loading, inputClass } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { first, normalizePlate, parseRef, type SearchParams } from "@/lib/format";
+import { qrSvg } from "@/lib/receipt";
 
 const examples = ["TRF-1001", "TRF-1002"];
 
@@ -47,10 +50,29 @@ export default function CitizenPage({ searchParams }: { searchParams: SearchPara
         </div>
       </section>
 
+      <Suspense fallback={null}>
+        <SudaPassSection />
+      </Suspense>
+
       <Suspense fallback={<Loading />}>
         <Results searchParams={searchParams} />
       </Suspense>
     </div>
+  );
+}
+
+/** متصل عبر SudaPass: شريط الهوية. غير ذلك: بطاقة «أو ادخل سريعاً» بجانب البحث (إضافة اختيارية) */
+async function SudaPassSection() {
+  const user = await requireRole("CITIZEN");
+  if (user.verifiedMethod === "SUDAPASS") return <SudaPassIdentityCard user={user} />;
+
+  const qr = await qrSvg(SUDAPASS_QR_PAYLOAD);
+  return (
+    <section aria-label="الدخول عبر SudaPass" className="rounded-2xl border border-sky-200 bg-white/90 p-5 shadow-sm sm:p-6">
+      <h2 className="text-base font-bold text-sky-950">أو ادخل سريعاً عبر SudaPass</h2>
+      <p className="mb-4 mt-1 text-xs text-zinc-500">البحث اليدوي أعلاه يبقى متاحاً دائماً. الدخول عبر SudaPass يبدّل جلستك الحالية بحساب تجريبي.</p>
+      <SudaPassPanel qrSvg={qr} next="/citizen" />
+    </section>
   );
 }
 

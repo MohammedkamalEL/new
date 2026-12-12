@@ -37,6 +37,7 @@ export function verifySessionToken(token: string | undefined | null): SessionUse
       name: p.name,
       badgeOrPlate: p.badgeOrPlate,
       verifiedMethod: p.verifiedMethod,
+      ...(typeof p.sudapassId === "string" && p.sudapassId ? { sudapassId: p.sudapassId } : {}),
     };
   } catch {
     return null;

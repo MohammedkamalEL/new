@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { SESSION_COOKIE, SESSION_MAX_AGE, signSession } from "@/lib/auth";
-import { adminSession, findCitizen, findOfficer, roleHome, type SessionUser, type UserRole } from "@/lib/auth-personas";
+import { adminSession, findCitizen, findOfficer, findSudaPassCitizen, roleHome, type SessionUser, type UserRole } from "@/lib/auth-personas";
 
 /** مسار داخلي فقط (يمنع التحويل لمواقع خارجية) */
 function safeNext(next: string) {
@@ -16,7 +16,11 @@ function authenticate(role: string, f: FormData): SessionUser | null {
   const get = (k: string) => String(f.get(k) ?? "");
   if (role === "OFFICER") return findOfficer(get("card"), get("pin"));
   if (role === "ADMIN") return get("biometric") === "ok" ? adminSession() : null;
-  if (role === "CITIZEN") return findCitizen(get("plate"), get("otp"));
+  if (role === "CITIZEN") {
+    // مسار SudaPass (محاكاة) يعمل بالتوازي مع مسار رقم المركبة + الرمز
+    const sp = get("sudapass");
+    return sp ? findSudaPassCitizen(sp) : findCitizen(get("plate"), get("otp"));
+  }
   return null;
 }
 
@@ -45,7 +49,11 @@ export async function loginWithDigitalId(formData: FormData) {
       action: "AUTH_LOGIN",
       refId: user.id,
       actor: `${user.name} (${user.badgeOrPlate})`,
-      details: { role: user.role, method: user.verifiedMethod },
+      details: {
+        role: user.role,
+        method: user.verifiedMethod,
+        ...(user.sudapassId ? { sudapassId: user.sudapassId, simulated: true } : {}),
+      },
     }),
   );
 

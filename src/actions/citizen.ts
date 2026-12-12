@@ -42,7 +42,8 @@ export async function submitObjection(formData: FormData) {
       action: "OBJECTION_SUBMITTED",
       refId: formatRef(id),
       actor: `${user.name} (${user.badgeOrPlate})`,
-      details: { reason },
+      // معرّف SudaPass التجريبي يُضاف للتفاصيل فقط؛ الإجراء وحقول قاعدة البيانات دون تغيير
+      details: user.sudapassId ? { reason, sudapassId: user.sudapassId, authMethod: "SUDAPASS_SIMULATED" } : { reason },
     });
     return true;
   });

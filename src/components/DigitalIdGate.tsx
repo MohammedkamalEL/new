@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { loginWithDigitalId } from "@/actions/auth";
 import { Icon, type IconName } from "./icons";
+import { SudaPassPanel } from "./SudaPassPanel";
 import { Alert, Field, inputClass } from "./ui";
 
 type Role = "OFFICER" | "ADMIN" | "CITIZEN";
@@ -11,7 +12,7 @@ type Role = "OFFICER" | "ADMIN" | "CITIZEN";
 const tabs: { role: Role; title: string; desc: string; icon: IconName }[] = [
   { role: "OFFICER", title: "رجل المرور", desc: "البطاقة العسكرية الرقمية", icon: "idCard" },
   { role: "ADMIN", title: "الإدارة", desc: "بصمة الوجه", icon: "scanFace" },
-  { role: "CITIZEN", title: "المواطن", desc: "رقم المركبة + رمز التحقق", icon: "user" },
+  { role: "CITIZEN", title: "المواطن", desc: "رقم المركبة + رمز التحقق · أو SudaPass", icon: "user" },
 ];
 
 const btn =
@@ -245,10 +246,13 @@ export function DigitalIdGate({
   initialRole,
   next,
   error,
+  sudapassQr,
 }: {
   initialRole: Role;
   next: string;
   error?: "invalid" | "unauthorized" | "forbidden";
+  /** رمز QR التجريبي لـ SudaPass (SVG مولَّد على الخادم) */
+  sudapassQr: string;
 }) {
   const [role, setRole] = useState<Role>(initialRole);
 
@@ -291,6 +295,13 @@ export function DigitalIdGate({
         {role === "ADMIN" && <AdminPanel key="a" />}
         {role === "CITIZEN" && <CitizenPanel key="c" />}
       </form>
+
+      {role === "CITIZEN" && (
+        <section aria-label="الدخول عبر SudaPass" className="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm sm:p-6">
+          <h2 className="mb-4 text-center text-base font-bold text-sky-950">أو ادخل سريعاً عبر SudaPass</h2>
+          <SudaPassPanel qrSvg={sudapassQr} next={next} />
+        </section>
+      )}
 
       <p className="text-center text-xs text-zinc-500">نظام تجريبي: جميع بيانات الدخول وهمية ولا يتم حفظ أي صورة.</p>
     </div>

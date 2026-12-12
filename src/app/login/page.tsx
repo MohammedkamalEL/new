@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { DigitalIdGate } from "@/components/DigitalIdGate";
 import { Loading, PageHeader } from "@/components/ui";
+import { SUDAPASS_QR_PAYLOAD } from "@/lib/auth-personas";
 import { first, type SearchParams } from "@/lib/format";
+import { qrSvg } from "@/lib/receipt";
 
 export default function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   return (
@@ -25,5 +27,7 @@ async function Gate({ searchParams }: { searchParams: SearchParams }) {
   // اختيار الدور من المسار المطلوب
   const initialRole = next.startsWith("/admin") ? "ADMIN" : next.startsWith("/citizen") ? "CITIZEN" : role;
 
-  return <DigitalIdGate initialRole={initialRole} next={next} error={error} />;
+  const sudapassQr = await qrSvg(SUDAPASS_QR_PAYLOAD);
+
+  return <DigitalIdGate initialRole={initialRole} next={next} error={error} sudapassQr={sudapassQr} />;
 }
