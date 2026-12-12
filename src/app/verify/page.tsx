@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { CopyButton } from "@/components/CopyButton";
 import { Icon } from "@/components/icons";
 import { ReceiptStamp } from "@/components/motion/ReceiptStamp";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -72,13 +73,16 @@ async function Result({ searchParams }: { searchParams: SearchParams }) {
           </code>
         </div>
 
-        <Link
-          href={`/receipt/${p.receiptNo}`}
-          className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:underline"
-        >
-          عرض الإيصال
-          <Icon name="arrowLeft" className="size-4" />
-        </Link>
+        <div className="mt-5 flex flex-wrap items-center gap-4">
+          <Link
+            href={`/receipt/${p.receiptNo}`}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:underline"
+          >
+            عرض الإيصال
+            <Icon name="arrowLeft" className="size-4" />
+          </Link>
+          <CopyButton text={p.receiptNo} label="نسخ رقم الإيصال" />
+        </div>
       </div>
     </section>
   );

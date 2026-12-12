@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { CopyButton } from "@/components/CopyButton";
 import { Icon } from "@/components/icons";
 import { PrintButton } from "@/components/PrintButton";
 import { Alert, DetailItem, Loading } from "@/components/ui";
@@ -56,7 +57,12 @@ async function Receipt({
             <div>
               <p className="text-xs font-semibold text-emerald-800">حقك تعرف · وثيقة مالية إلكترونية</p>
               <h1 className="mt-1 text-2xl font-extrabold text-emerald-950 sm:text-3xl">إيصال سداد</h1>
-              <p className="mt-1 text-sm tabular-nums text-zinc-500">{payment.receiptNo}</p>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <p className="text-sm tabular-nums text-zinc-500">{payment.receiptNo}</p>
+                <span className="no-print">
+                  <CopyButton text={payment.receiptNo} label="نسخ رقم الإيصال" />
+                </span>
+              </div>
             </div>
             <span className="flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1.5 text-sm font-bold text-emerald-800">
               <Icon name="checkCircle" className="size-4" />

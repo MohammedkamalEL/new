@@ -113,6 +113,32 @@ async function Dashboard() {
         </div>
       </section>
 
+      <Card title="كيف يحمي النظام بياناتك؟" icon="shieldCheck">
+        <ul className="grid gap-4 text-sm leading-relaxed text-zinc-700 md:grid-cols-3">
+          <li className="rounded-xl bg-zinc-50 p-4 ring-1 ring-zinc-200">
+            <b className="flex items-center gap-1.5 text-emerald-900">
+              <Icon name="link" className="size-4" />
+              سلسلة تجزئة SHA-256
+            </b>
+            <span className="mt-1 block">كل سجل تدقيق يحمل تجزئة السجل السابق، وأي تعديل أو حذف يكسر السلسلة ويظهر فوراً.</span>
+          </li>
+          <li className="rounded-xl bg-zinc-50 p-4 ring-1 ring-zinc-200">
+            <b className="flex items-center gap-1.5 text-emerald-900">
+              <Icon name="fileCheck" className="size-4" />
+              توقيع HMAC للإيصالات
+            </b>
+            <span className="mt-1 block">كل إيصال موقّع رقمياً بمفتاح سري، فالإيصال المزوّر أو المعدّل لا يمرّ من التحقق.</span>
+          </li>
+          <li className="rounded-xl bg-zinc-50 p-4 ring-1 ring-zinc-200">
+            <b className="flex items-center gap-1.5 text-emerald-900">
+              <Icon name="lock" className="size-4" />
+              قفل مبلغ الغرامة
+            </b>
+            <span className="mt-1 block">المبلغ يُجلب من جدول الرسوم وقت التسجيل ويُقفل داخل المخالفة، ولا يقبله النظام من المتصفح.</span>
+          </li>
+        </ul>
+      </Card>
+
       <Card title="تنبيهات العمليات المشبوهة" icon="alert">
         {anomalies.length === 0 ? (
           <p className="text-sm text-zinc-500">لا توجد تنبيهات حالياً.</p>

@@ -97,6 +97,23 @@
   .print-area {
     box-shadow: none !important;
     break-inside: avoid;
+    max-width: 120mm;
+    margin-inline: auto;
+    border-color: #064e3b !important;
+  }
+  .print-area svg {
+    max-width: 100%;
+  }
+  nav,
+  footer {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 

@@ -1,7 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Cairo } from "next/font/google";
 import { Footer } from "@/components/Footer";
+import { DemoHelper } from "@/components/DemoHelper";
 import Nav from "@/components/Nav";
+import { PwaRegistrar } from "@/components/pwa/PwaRegistrar";
 import "./globals.css";
 
 const cairo = Cairo({
@@ -13,6 +16,19 @@ const cairo = Cairo({
 export const metadata: Metadata = {
   title: "حقك تعرف",
   description: "منصة المخالفات المرورية والتحصيل والرقابة (نموذج أولي)",
+  applicationName: "حقك تعرف",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
+  appleWebApp: { capable: true, title: "حقك تعرف", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#065f46",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -31,6 +47,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <Footer />
+        <PwaRegistrar />
+        <Suspense fallback={null}>
+          <DemoHelper />
+        </Suspense>
       </body>
     </html>
   );

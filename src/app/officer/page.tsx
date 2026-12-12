@@ -1,11 +1,9 @@
 import { Suspense } from "react";
 import { createViolation } from "@/actions/officer";
 import { CreatedNotice } from "@/components/CreatedNotice";
-import { FineSelect } from "@/components/FineSelect";
-import { SubmitButton } from "@/components/SubmitButton";
+import { OfflineDraftManager } from "@/components/officer/OfflineDraftManager";
 import { ViolationTable } from "@/components/ViolationTable";
-import { Icon } from "@/components/icons";
-import { Alert, Card, EmptyState, Field, Loading, PageHeader, inputClass } from "@/components/ui";
+import { Alert, EmptyState, Loading, PageHeader } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { first, type SearchParams } from "@/lib/format";
@@ -37,27 +35,11 @@ async function OfficerContent({ searchParams }: { searchParams: SearchParams }) 
 
       <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
         <div className="lg:col-span-5">
-          <Card title="مخالفة جديدة" icon="plus">
-            <form action={createViolation} className="space-y-4">
-              <Field label="رقم المركبة">
-                <input name="plate" required placeholder="مثال: خ 1234" className={inputClass} />
-              </Field>
-              <FineSelect fines={fineTypes.map((f) => ({ id: f.id, nameAr: f.nameAr, amount: f.amount }))} />
-              <div className="flex items-center gap-3 rounded-xl bg-emerald-50 px-4 py-3 ring-1 ring-emerald-200">
-                <Icon name="shieldCheck" className="size-5 shrink-0 text-emerald-700" />
-                <div className="min-w-0">
-                  <p className="text-xs text-emerald-800">الضابط (من الهوية الموثّقة)</p>
-                  <p className="truncate text-sm font-bold text-emerald-950">
-                    {user.name} <span className="tabular-nums" dir="ltr">({user.badgeOrPlate})</span>
-                  </p>
-                </div>
-              </div>
-              <p className="text-sm leading-relaxed text-zinc-500">
-                المبلغ يُجلب تلقائياً من جدول الرسوم ولا يمكن تعديله، والتاريخ والوقت يُسجَّلان تلقائياً.
-              </p>
-              <SubmitButton className="w-full">تسجيل المخالفة</SubmitButton>
-            </form>
-          </Card>
+          <OfflineDraftManager
+            fines={fineTypes.map((f) => ({ id: f.id, nameAr: f.nameAr, amount: f.amount }))}
+            officerLabel={`${user.name} (${user.badgeOrPlate})`}
+            action={createViolation}
+          />
         </div>
 
         <section className="lg:col-span-7">

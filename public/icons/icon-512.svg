@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="حقك تعرف">
+  <rect width="512" height="512" fill="#065f46"/>
+  <circle cx="256" cy="256" r="236" fill="#047857" opacity="0.55"/>
+  <path d="M256 92c-34 24-72 40-108 40-8 0-14 6-14 14v96c0 84 55 128 117 152a24 24 0 0 0 10 0c62-24 117-68 117-152v-96c0-8-6-14-14-14-36 0-74-16-108-40z" fill="#ecfdf5"/>
+  <rect x="226" y="152" width="60" height="150" rx="30" fill="#064e3b"/>
+  <circle cx="256" cy="184" r="13" fill="#f87171"/>
+  <circle cx="256" cy="227" r="13" fill="#fbbf24"/>
+  <circle cx="256" cy="270" r="13" fill="#34d399"/>
+  <path d="m206 352 34 34 68-68" fill="none" stroke="#059669" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

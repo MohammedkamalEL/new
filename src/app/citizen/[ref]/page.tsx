@@ -2,7 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { payViolation, submitObjection } from "@/actions/citizen";
+import { runConcurrentPaymentTest } from "@/actions/payment-lab";
+import { CopyButton } from "@/components/CopyButton";
 import { Icon } from "@/components/icons";
+import { PaymentGateway } from "@/components/payment/PaymentGateway";
 import { StatusBadge } from "@/components/StatusBadge";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Alert, Card, DetailItem, Loading, inputClass } from "@/components/ui";
@@ -71,7 +74,12 @@ async function Details({
             <p className="text-xs text-emerald-200">إشعار مخالفة مرورية</p>
             <h1 className="text-xl font-extrabold tabular-nums sm:text-2xl">مخالفة {code}</h1>
           </div>
-          <StatusBadge status={v.status} />
+          <div className="flex flex-col items-end gap-2">
+            <StatusBadge status={v.status} />
+            <span className="no-print">
+              <CopyButton text={code} label="نسخ المرجع" />
+            </span>
+          </div>
         </div>
 
         <div className="p-5 sm:p-6">
@@ -117,42 +125,14 @@ async function Details({
 
       {v.status === "UNPAID" && (
         <>
-          {/* بوابة الدفع */}
-          <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-zinc-100 bg-zinc-50 px-5 py-3">
-              <h2 className="flex items-center gap-2 font-bold text-zinc-900">
-                <Icon name="card" className="size-5 text-emerald-700" />
-                السداد الإلكتروني (تجريبي)
-              </h2>
-              <span className="flex items-center gap-1 text-xs font-semibold text-emerald-800">
-                <Icon name="lock" className="size-3.5" />
-                اتصال مشفّر
-              </span>
-            </div>
-            <form action={payViolation} className="space-y-5 p-5 sm:p-6">
-              <input type="hidden" name="ref" value={code} />
-              <div className="flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3">
-                <span className="text-sm text-emerald-900">إجمالي المدفوعات</span>
-                <span className="text-xl font-extrabold tabular-nums text-emerald-950">{formatMoney(v.amount)}</span>
-              </div>
-
-              <details className="group rounded-xl border border-dashed border-sky-300 bg-sky-50/60">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-sky-900">
-                  <span className="flex items-center gap-2">
-                    <Icon name="wifiOff" className="size-4" />
-                    لوحة المحاكاة التقنية (للاختبار)
-                  </span>
-                  <Icon name="chevronDown" className="size-4 transition-transform group-open:rotate-180" />
-                </summary>
-                <label className="flex items-start gap-3 border-t border-sky-200 px-4 py-3 text-sm text-sky-900">
-                  <input type="checkbox" name="simulateDrop" className="mt-1 size-4 accent-emerald-700" />
-                  <span>محاكاة انقطاع الشبكة بعد الدفع (لإثبات منع التكرار — Idempotency)</span>
-                </label>
-              </details>
-
-              <SubmitButton className="w-full py-3 text-base">ادفع {formatMoney(v.amount)}</SubmitButton>
-            </form>
-          </section>
+          {/* بوابة الدفع (محاكاة). key: يعيد ضبط الحالة بعد أي خطأ */}
+          <PaymentGateway
+            key={error ?? "ok"}
+            code={code}
+            amount={v.amount}
+            action={payViolation}
+            concurrencyAction={runConcurrentPaymentTest}
+          />
 
           <Card title="تقديم اعتراض" icon="message">
             <form action={submitObjection} className="space-y-4">

@@ -10,7 +10,7 @@ export function PrintButton() {
       className="no-print inline-flex items-center gap-2 rounded-lg bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-900"
     >
       <Icon name="printer" className="size-4" />
-      طباعة الإيصال
+      طباعة الإيصال / حفظ PDF
     </button>
   );
 }
